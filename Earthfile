@@ -115,7 +115,7 @@ test:
     # `earth +test` is the whole suite bar the integration test. Hermetic, so the
     # jq and bats versions are pinned - the severity ladder lives in jq now.
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     DO +APT_INSTALL --PACKAGES="git python3 python3-yaml"
     COPY +jq-bin/jq /usr/local/bin/jq
     COPY +bats-bin/bats /opt/bats
@@ -156,7 +156,7 @@ opengrep-bin:
 
 opengrep:
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     # opengrep 2 is a native binary (no bundled Python, no certifi) that fetches
     # its rules from semgrep.dev over TLS at scan time: it needs the CA bundle,
     # and /etc/services to resolve the https scheme ("resolution failed:
@@ -202,7 +202,7 @@ scorecard-bin:
 
 scorecard:
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     # CA bundle: the Vulnerabilities check queries api.osv.dev.
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     COPY +jq-bin/jq /usr/local/bin/jq
@@ -328,7 +328,7 @@ trivy-bin:
 
 trivy:
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     # CA bundle: trivy fetches its vulnerability DB over TLS at scan time.
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     WORKDIR /src
@@ -378,7 +378,7 @@ osv-bin:
 
 osv:
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     # CA bundle: osv-scanner queries api.osv.dev over TLS at scan time.
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     COPY +jq-bin/jq /usr/local/bin/jq
@@ -466,7 +466,7 @@ osv:
 # Passes only when it does, so a log reworded by a scanner bump fails here.
 osv-outage:
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     COPY +osv-bin/osv-scanner /usr/local/bin/osv-scanner
     RUN chmod 0755 /usr/local/bin/osv-scanner
@@ -514,7 +514,7 @@ gitleaks-bin:
 
 gitleaks:
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     WORKDIR /src
 
     COPY +jq-bin/jq /usr/local/bin/jq
@@ -575,7 +575,7 @@ zizmor-bin:
 
 zizmor:
     # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
     WORKDIR /src
 
     # CA bundle: online audits call api.github.com. Without it zizmor does not
