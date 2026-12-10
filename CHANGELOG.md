@@ -89,6 +89,20 @@ and this project adheres to
 
 ### Fixed
 
+- **One failed scanner no longer empties the scan.** earth cancels
+  every sibling target when one fails and exports no SARIF, so a
+  single broken scanner left nothing to upload. A failed `+scan`
+  now reruns each enabled scanner alone: the ones that work upload
+  their SARIF, and the job still fails naming the one that did not
+  (`scripts/run-scanners.sh`)
+
+- **zizmor no longer fails on a `uses:` the token cannot read.** A
+  private reusable workflow in another org is out of reach of a
+  repo-scoped `GITHUB_TOKEN`, so zizmor's online audits died on it
+  every run. zizmor now reruns with online audits off and the job
+  warns, naming the repo; any other online failure is still fatal
+  (`scripts/zizmor-run.sh`)
+
 - **An osv.dev or deps.dev outage fails the scan instead of passing
   it empty.** osv-scanner only logs a failed lookup and exits 1
   ("found something") whenever anything else was found, so with any

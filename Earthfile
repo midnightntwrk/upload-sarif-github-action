@@ -589,27 +589,11 @@ zizmor:
     RUN mkdir -p /output && chown -R scanner:scanner /output /src /home/scanner
     USER scanner
 
-    # Online, always. known-vulnerable-actions, impostor-commit and
-    # ref-confusion need the GitHub API, and nothing else here checks the
-    # actions a workflow `uses:` - tj-actions/changed-files@v35 passes every
-    # other scanner. The token is a secret, not an ARG: it reaches this RUN
-    # only, is in no layer, and no other scanner sees it. A missing token is
-    # an error, not a quiet --offline: that fallback is an opt-out nobody chose.
-    # --format=sarif suppresses zizmor's finding-severity exit codes (11+),
-    # so non-zero indicates a real error.
-    # Empty-SARIF fallback covers repos with no workflows/composite action.
-    RUN --secret GH_TOKEN set -e; \
-        if [ -d /src/.github/workflows ] || [ -f /src/action.yml ] || [ -f /src/action.yaml ] || [ -f /src/.github/dependabot.yml ] || [ -f /src/.github/dependabot.yaml ]; then \
-            if [ -z "${GH_TOKEN:-}" ]; then \
-                echo "error: zizmor runs online and needs a GitHub token, but GH_TOKEN is empty." >&2; \
-                echo "  In the action it is inputs.github_token, else github.token." >&2; \
-                echo "  Locally: GH_TOKEN=\"\$(gh auth token)\" earth --secret GH_TOKEN +scan" >&2; \
-                exit 2; \
-            fi; \
-            zizmor --format=sarif /src > /output/zizmor.sarif; \
-        else \
-            echo "No GitHub workflows, composite action or dependabot config found — emitting empty SARIF"; \
-            printf '%s' '{"version":"2.1.0","$schema":"https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json","runs":[{"tool":{"driver":{"name":"zizmor","informationUri":"https://github.com/zizmorcore/zizmor"}},"results":[]}]}' > /output/zizmor.sarif; \
-        fi
+    # Online, with one loud exception: scripts/zizmor-run.sh says when and why.
+    # The token is a secret, not an ARG: it reaches this RUN only, is in no
+    # layer, and no other scanner sees it.
+    COPY scripts/zizmor-run.sh /scripts/zizmor-run.sh
+    RUN --secret GH_TOKEN bash /scripts/zizmor-run.sh /src /output
 
     SAVE ARTIFACT /output/zizmor.sarif AS LOCAL scan_reports/zizmor.sarif
+    SAVE ARTIFACT /output/zizmor-notes.txt AS LOCAL scan_reports/zizmor-notes.txt

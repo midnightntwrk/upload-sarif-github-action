@@ -86,6 +86,9 @@ runs:
         chmod 0755 /tmp/earth
 
     - name: Run scanners (parallel)
+      id: scanners
+      # Verify scan output fails the job on this step's outcome, after the
+      # SARIF of the scanners that did work is collected.
       continue-on-error: true
       shell: bash
       env:
@@ -106,10 +109,9 @@ runs:
         # two passes cannot be given different scanners. The script refuses a
         # value with a line break in it: one input is one flag.
         "${{ github.action_path }}/scripts/scan-flags.sh" "${RUNNER_TEMP:-/tmp}/scan-flags"
-        mapfile -t flags < "${RUNNER_TEMP:-/tmp}/scan-flags"
 
-        /tmp/earth --secret GH_TOKEN "${{ github.action_path }}+scan" \
-          --USER_SOURCE_DIR="$GITHUB_WORKSPACE" "${flags[@]}"
+        "${{ github.action_path }}/scripts/run-scanners.sh" "${RUNNER_TEMP:-/tmp}/scan-flags" \
+          "${{ github.action_path }}" "$GITHUB_WORKSPACE" --secret GH_TOKEN
       working-directory: ${{ github.workspace }}
 
     - name: Collect SARIF files
@@ -131,13 +133,24 @@ runs:
 
     - name: Verify scan output
       shell: bash
+      env:
+        SCANNERS_OUTCOME: ${{ steps.scanners.outcome }}
       run: |
+        # A degraded scanner leaves a note; earth swallows ::warning:: lines.
+        while IFS= read -r note; do
+          [ -n "$note" ] && echo "::warning::$note"
+        done < <(cat scan_reports/*-notes.txt 2>/dev/null)
+
         count=$(find scan_reports -name '*.sarif' 2>/dev/null | wc -l)
         if [ "$count" -eq 0 ]; then
-          echo "::error::No SARIF files produced. earth exports nothing when any scanner target fails; the earth log above names the target and its error."
+          echo "::error::No SARIF files produced; the scanner step's log names the failing target and its error."
           exit 1
         fi
         echo "Found $count SARIF file(s)"
+        if [ "$SCANNERS_OUTCOME" = failure ]; then
+          echo "::error::a scanner failed (named in the scanner step's log); the others' SARIF is uploaded below."
+          exit 1
+        fi
 
     - name: Upload SARIF files
       uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934  # v4.39.5
@@ -203,7 +216,6 @@ runs:
           echo "::error::$flags_file is missing - the head scan step did not run"
           exit 1
         fi
-        mapfile -t flags < "$flags_file"
 
         # --no-cache is required, not a precaution. +user-source stages the tree
         # with LOCALLY, so its contents do not enter the cache key of the
@@ -212,8 +224,8 @@ runs:
         # the gate blocks every PR, and it looks exactly like correct policy.
         # Verified by scanning two different trees in sequence - the second
         # returned the first's findings, including its file paths.
-        /tmp/earth --no-cache --secret GH_TOKEN "${ACTION_PATH}+scan" \
-          --USER_SOURCE_DIR="$base_dir" "${flags[@]}" || true
+        "$ACTION_PATH/scripts/run-scanners.sh" "$flags_file" "$ACTION_PATH" "$base_dir" \
+          --no-cache --secret GH_TOKEN || true
 
         # Own directory: head SARIFs are already uploaded by now, and mixing the
         # two would misattribute target-branch findings to the PR.
