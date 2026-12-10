@@ -8,7 +8,8 @@
 # the two passes cannot be given different scanners. Adding an input means its
 # `inputs:` declaration in action.yml, this list, its `env:` entry on the scan
 # step, an ARG on the Earthfile's `scan` target and the BUILD that passes it
-# on (tests/scan-flags.bats checks this list and the env entries agree).
+# on, plus its case in run-scanners.sh if one scanner takes it (tests/scan-flags.bats
+# checks this list and the env entries agree).
 #
 # A line is an argument, so a value with a newline in it would be a second
 # flag: `default<LF>--SKIP_OSV_SCAN=true` in licenses_allowlist turns a scanner

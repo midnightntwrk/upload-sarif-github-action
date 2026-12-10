@@ -455,6 +455,15 @@ scanner. There is no offline switch; with no token the scan
 fails rather than quietly dropping those audits. The token gets
 the caller job's permissions, so keep them least-privilege.
 
+One exception: a `uses:` naming a repo the token cannot read,
+such as a private reusable workflow in another org, which a
+repo-scoped `GITHUB_TOKEN` never can. zizmor then reruns with
+online audits off and the job carries a warning naming the repo;
+pass a `github_token` that can read it to get them back.
+
+A scanner that fails on its own fails the job, but no longer
+takes the others with it: their SARIF is still uploaded.
+
 Inline works as well — `# zizmor: ignore[template-injection]`,
 comma-separated for several audits — but only in a YAML
 comment, not inside a block scalar. The action scans a
