@@ -24,16 +24,16 @@ APT_INSTALL:
 # so the bundle refreshes with it. Go binaries (trivy, osv-scanner, scorecard)
 # read this path for TLS.
 ca-certs:
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
     SAVE ARTIFACT /etc/ssl/certs/ca-certificates.crt
 
 # Static jq, the same binary in every scanner image and in +test, so the
 # severity ladder is tested on the jq that ships. 1.8.x carries GitHub build
 # attestations (ci.yml at the release tag); 1.7.1 did not.
 jq-bin:
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
     # renovate: datasource=github-releases packageName=jqlang/jq extractVersion=^jq-(?<version>.+)$
     ARG JQ_VERSION=1.8.2
     ARG TARGETARCH
@@ -98,8 +98,8 @@ scan:
 
 bats-bin:
     # Hash-pinned like every other tool here; the tarball is the trust anchor.
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
     # renovate: datasource=github-releases packageName=bats-core/bats-core
     ARG BATS_VERSION=v1.14.0
     WORKDIR /tmp
@@ -114,8 +114,8 @@ test:
     # Unit tests for the gate scripts. No network, no scanners, no docker, so
     # `earth +test` is the whole suite bar the integration test. Hermetic, so the
     # jq and bats versions are pinned - the severity ladder lives in jq now.
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     DO +APT_INSTALL --PACKAGES="git python3 python3-yaml"
     COPY +jq-bin/jq /usr/local/bin/jq
     COPY +bats-bin/bats /opt/bats
@@ -135,8 +135,8 @@ test:
 
 opengrep-bin:
     # Tiny downloader stage; hash check is the trust anchor.
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
 
     # renovate: datasource=github-releases packageName=opengrep/opengrep
     ARG OPENGREP_VERSION=v2.1.0
@@ -155,8 +155,8 @@ opengrep-bin:
     SAVE ARTIFACT /tmp/opengrep /opengrep
 
 opengrep:
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     # opengrep 2 is a native binary (no bundled Python, no certifi) that fetches
     # its rules from semgrep.dev over TLS at scan time: it needs the CA bundle,
     # and /etc/services to resolve the https scheme ("resolution failed:
@@ -180,8 +180,8 @@ opengrep:
 
 scorecard-bin:
     # Tiny downloader stage; hash check is the trust anchor.
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
     # renovate: datasource=github-releases packageName=ossf/scorecard
     ARG SCORECARD_VERSION=5.7.0
     ARG TARGETARCH
@@ -201,8 +201,8 @@ scorecard-bin:
     SAVE ARTIFACT /tmp/scorecard /scorecard
 
 scorecard:
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     # CA bundle: the Vulnerabilities check queries api.osv.dev.
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     COPY +jq-bin/jq /usr/local/bin/jq
@@ -238,8 +238,8 @@ pip-tools-requirements:
     # never reaches a scanner image - its sole output is the hash-pinned closure
     # committed as pip-tools-requirements.txt, which is what +checkov-requirements
     # actually installs. Maintainer-run; review the diff before committing.
-    # renovate: datasource=docker packageName=python
-    FROM python:3.13-slim@sha256:bf503bb2243c5aad0aa951544dd60d165f992646441d35dea90893703fc26251
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/python
+    FROM public.ecr.aws/docker/library/python:3.13-slim@sha256:bf503bb2243c5aad0aa951544dd60d165f992646441d35dea90893703fc26251
     # renovate: datasource=pypi packageName=pip-tools
     ARG PIP_TOOLS_VERSION=7.6.2
     RUN pip install --no-cache-dir pip-tools==${PIP_TOOLS_VERSION}
@@ -255,8 +255,8 @@ pip-tools-requirements:
     SAVE ARTIFACT /tmp/pip-tools-requirements.txt AS LOCAL pip-tools-requirements.txt
 
 checkov-requirements:
-    # renovate: datasource=docker packageName=python
-    FROM python:3.13-slim@sha256:bf503bb2243c5aad0aa951544dd60d165f992646441d35dea90893703fc26251
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/python
+    FROM public.ecr.aws/docker/library/python:3.13-slim@sha256:bf503bb2243c5aad0aa951544dd60d165f992646441d35dea90893703fc26251
     # pip-tools needs its own deps (click, build, ...) to run at all, and
     # --require-hashes forbids resolving them on the fly - hence the committed
     # closure. Regenerate it with +pip-tools-requirements.
@@ -275,8 +275,8 @@ checkov-requirements:
     SAVE ARTIFACT /tmp/requirements.txt AS LOCAL requirements.txt
 
 checkov:
-    # renovate: datasource=docker packageName=python
-    FROM python:3.13-slim@sha256:bf503bb2243c5aad0aa951544dd60d165f992646441d35dea90893703fc26251
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/python
+    FROM public.ecr.aws/docker/library/python:3.13-slim@sha256:bf503bb2243c5aad0aa951544dd60d165f992646441d35dea90893703fc26251
     WORKDIR /src
 
     COPY requirements.txt /tmp/requirements.txt
@@ -305,8 +305,8 @@ checkov:
 
 trivy-bin:
     # Tiny downloader stage; hash check is the trust anchor.
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
 
     # renovate: datasource=github-releases packageName=aquasecurity/trivy
     ARG TRIVY_VERSION=0.76.2
@@ -327,8 +327,8 @@ trivy-bin:
     SAVE ARTIFACT /tmp/trivy /trivy
 
 trivy:
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     # CA bundle: trivy fetches its vulnerability DB over TLS at scan time.
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     WORKDIR /src
@@ -357,8 +357,8 @@ trivy:
 osv-bin:
     # Tiny downloader stage; hash check is the trust anchor. The release ships a
     # bare binary, no tarball.
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
 
     # renovate: datasource=github-releases packageName=google/osv-scanner
     ARG OSV_SCANNER_VERSION=v2.7.1
@@ -377,8 +377,8 @@ osv-bin:
     SAVE ARTIFACT /tmp/osv-scanner /osv-scanner
 
 osv:
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     # CA bundle: osv-scanner queries api.osv.dev over TLS at scan time.
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     COPY +jq-bin/jq /usr/local/bin/jq
@@ -465,8 +465,8 @@ osv:
 # must log the line scripts/osv-enrichers.sh fails on, and the check must fail.
 # Passes only when it does, so a log reworded by a scanner bump fails here.
 osv-outage:
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     COPY +ca-certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
     COPY +osv-bin/osv-scanner /usr/local/bin/osv-scanner
     RUN chmod 0755 /usr/local/bin/osv-scanner
@@ -491,8 +491,8 @@ osv-outage:
 
 gitleaks-bin:
     # Tiny downloader stage; hash check is the trust anchor.
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
 
     # renovate: datasource=github-releases packageName=gitleaks/gitleaks
     ARG GITLEAKS_VERSION=8.30.1
@@ -513,8 +513,8 @@ gitleaks-bin:
     SAVE ARTIFACT /tmp/gitleaks /gitleaks
 
 gitleaks:
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     WORKDIR /src
 
     COPY +jq-bin/jq /usr/local/bin/jq
@@ -552,8 +552,8 @@ zizmor-bin:
     # Tiny downloader stage so the runtime image stays apt-free.
     # Hash check is the trust anchor; TLS validation is redundant
     # (curl -k), and zizmor itself runs --offline at scan time.
-    # renovate: datasource=docker packageName=curlimages/curl
-    FROM curlimages/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
+    # renovate: datasource=docker packageName=quay.io/curl/curl
+    FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
 
     # renovate: datasource=github-releases packageName=zizmorcore/zizmor
     ARG ZIZMOR_VERSION=v1.33.1
@@ -574,8 +574,8 @@ zizmor-bin:
     SAVE ARTIFACT /tmp/zizmor /zizmor
 
 zizmor:
-    # renovate: datasource=docker packageName=ubuntu
-    FROM ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
+    # renovate: datasource=docker packageName=public.ecr.aws/docker/library/ubuntu
+    FROM public.ecr.aws/docker/library/ubuntu:24.04@sha256:561618e2c15bf2397621dd04f96926663a3b5616c189cf7e38db7e82f5c538ea
     WORKDIR /src
 
     # CA bundle: online audits call api.github.com. Without it zizmor does not
