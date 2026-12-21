@@ -241,7 +241,7 @@ pip-tools-requirements:
     # renovate: datasource=docker packageName=public.ecr.aws/docker/library/python
     FROM public.ecr.aws/docker/library/python:3.13-slim@sha256:bf503bb2243c5aad0aa951544dd60d165f992646441d35dea90893703fc26251
     # renovate: datasource=pypi packageName=pip-tools
-    ARG PIP_TOOLS_VERSION=7.6.2
+    ARG PIP_TOOLS_VERSION=7.7.0
     RUN pip install --no-cache-dir pip-tools==${PIP_TOOLS_VERSION}
     # --allow-unsafe pins pip and setuptools too: python:3.13-slim no longer
     # ships setuptools, so without it the closure is short a package.
@@ -267,7 +267,7 @@ checkov-requirements:
     # asteval is pinned ==1.0.6 by checkov itself, so its bumps (sandbox-escape
     # GHSAs fixed in 1.0.9) cannot land here until checkov moves that pin.
     # renovate: datasource=pypi packageName=checkov
-    ARG CHECKOV_VERSION=3.4.11
+    ARG CHECKOV_VERSION=3.4.14
     # Floor the transitive GitPython at its latest CVE fix (CVE-2026-114145,
     # fixed in 3.2.1), so a checkov cap fails the resolve instead of regressing.
     RUN printf 'checkov==%s\ngitpython>=3.2.1\n' "${CHECKOV_VERSION}" > /tmp/requirements.in && \
@@ -309,7 +309,7 @@ trivy-bin:
     FROM quay.io/curl/curl:8.21.0@sha256:7c12af72ceb38b7432ab85e1a265cff6ae58e06f95539d539b654f2cfa64bb13
 
     # renovate: datasource=github-releases packageName=aquasecurity/trivy
-    ARG TRIVY_VERSION=0.76.2
+    ARG TRIVY_VERSION=0.77.0
     ARG TARGETARCH
     WORKDIR /tmp
     RUN if [ "$TARGETARCH" = "arm64" ]; then \
